@@ -627,14 +627,19 @@ export function reportMarkup({
   // the candidate named against it, so it is not called Coding there.
   const workTitle = atBoard ? "Board work" : "Coding";
   const hire = report.decision === "HIRE";
+  const local = report.assessmentSource === "browser_local";
   const heading = report.incomplete
     ? "No evaluation"
-    : "Your performance packet";
+    : local
+      ? "Local AI practice feedback"
+      : "Your performance packet";
   const practiceLevel = report.incomplete
     ? ""
-    : report.practiceLevel
-      ? `Judged against a mid-level bar; practiced for: ${escapeHtml(report.practiceLevel)}`
-      : "Judged against a mid-level bar";
+    : local
+      ? "Practice feedback from this browser's model"
+      : report.practiceLevel
+        ? `Judged against a mid-level bar; practiced for: ${escapeHtml(report.practiceLevel)}`
+        : "Judged against a mid-level bar";
   const badge = report.incomplete
     ? `<strong class="muted">INCOMPLETE</strong>`
     : `<strong class="${hire ? "good" : "critical"}">${hire ? "HIRE" : "NO HIRE"}</strong>`;
@@ -719,9 +724,11 @@ export function reportMarkup({
     report.codeExecution === false
       ? '<p class="muted small">Code execution was disabled for this interview.</p>'
       : "";
-  const contract = report.interviewContract
-    ? `Contract bundle ${report.interviewContract.bundleVersion} · rubric ${report.interviewContract.rubricVersion} · report schema ${report.interviewContract.reportSchemaVersion}`
-    : "Legacy/unversioned contract";
+  const contract = local
+    ? "Browser local model · practice assessment"
+    : report.interviewContract
+      ? `Contract bundle ${report.interviewContract.bundleVersion} · rubric ${report.interviewContract.rubricVersion} · report schema ${report.interviewContract.reportSchemaVersion}`
+      : "Legacy/unversioned contract";
   // Replay renders reports it did not create, so only the interview caller
   // supplies this field and mounts a live region for the pending save.
   const saveStatus =
@@ -1107,9 +1114,11 @@ export function reportMarkdown({
     : [
         `## Verdict: ${report.decision === "HIRE" ? "HIRE" : "NO HIRE"}`,
         "",
-        report.practiceLevel
-          ? `Judged against a mid-level bar; practiced for: ${mdText(report.practiceLevel)}`
-          : "Judged against a mid-level bar",
+        report.assessmentSource === "browser_local"
+          ? "Practice feedback from this browser's model"
+          : report.practiceLevel
+            ? `Judged against a mid-level bar; practiced for: ${mdText(report.practiceLevel)}`
+            : "Judged against a mid-level bar",
         "",
         "| Metric | Score |",
         "|---|---|",
@@ -1191,9 +1200,11 @@ export function reportMarkdown({
     ...(report.codeExecution === false
       ? ["Code execution was disabled for this interview."]
       : []),
-    report.interviewContract
-      ? `Contract: bundle ${report.interviewContract.bundleVersion}; live prompt ${report.interviewContract.livePromptVersion}; report prompt ${report.interviewContract.reportPromptVersion}; rubric ${report.interviewContract.rubricVersion}; report schema ${report.interviewContract.reportSchemaVersion}`
-      : "Contract: legacy/unversioned",
+    report.assessmentSource === "browser_local"
+      ? "Assessment source: browser local model (practice feedback)"
+      : report.interviewContract
+        ? `Contract: bundle ${report.interviewContract.bundleVersion}; live prompt ${report.interviewContract.livePromptVersion}; report prompt ${report.interviewContract.reportPromptVersion}; rubric ${report.interviewContract.rubricVersion}; report schema ${report.interviewContract.reportSchemaVersion}`
+        : "Contract: legacy/unversioned",
     ...(interviewerStyle(report) ? [mdText(interviewerStyle(report))] : []),
     ...(report.rounds?.length
       ? [

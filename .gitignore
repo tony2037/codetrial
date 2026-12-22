@@ -62,9 +62,15 @@ web/vendor/tree-sitter-*/*.wasm
 # And pdf.js, pinned in web/vendor/pdfjs/SHA256SUMS: 1.7 MB of minified API
 # and worker, the same argument at a smaller size.
 web/vendor/pdfjs/*.mjs
+# Offline speech runtime and model weights follow the same checksum contract.
+web/vendor/transformers/*.js
+web/vendor/transformers/*.mjs
+web/vendor/transformers/*.wasm
+web/vendor/whisper-tiny.en/*.json
+web/vendor/whisper-tiny.en/onnx/*.onnx
 # And the temp file a download in progress writes, which carries none of those
 # suffixes: a run killed outright leaves one, and it is the same megabytes.
-web/vendor/*/.*.part
+web/vendor/**/.*.part
 
 # cargo-mutants scratch output; CI runs it on every pull request. The tool
 # rotates the previous run to mutants.out.old/ before starting, so both names

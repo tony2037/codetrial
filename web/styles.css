@@ -1515,6 +1515,39 @@ p {
   color: var(--ink);
 }
 
+.local-interview-panel {
+  padding: 1rem;
+  margin-block: 0.75rem;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.local-interview-panel label {
+  display: block;
+  margin-block: 0.75rem;
+}
+.local-interview-panel textarea,
+.local-interview-panel select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.5rem;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-sm);
+  background: var(--step-surface);
+  color: var(--ink);
+  font: inherit;
+}
+.local-interview-panel button {
+  margin-block: 0.25rem;
+}
+.interview-sidebar .local-interview-panel {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
+
 .side-panel {
   overflow-y: auto;
   padding: 1rem;

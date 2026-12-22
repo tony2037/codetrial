@@ -1,0 +1,3 @@
+https://huggingface.co/Xenova/whisper-tiny.en/resolve/79fb389fc764e7c395bd330e9531d9d32ada7049/onnx/
+encoder_model_quantized.onnx
+decoder_model_merged_quantized.onnx

@@ -1216,6 +1216,10 @@ export function withUnclearLines(entry, lines) {
 }
 
 export function sanitizeReport(raw) {
+  const sourceField =
+    raw?.assessmentSource === "browser_local"
+      ? { assessmentSource: "browser_local" }
+      : {};
   const { interviewContract, unsupported: unsupportedContract } =
     reportContract(raw);
   // Absent stays absent. A stored null reads back as a malformed claim, so
@@ -1414,6 +1418,7 @@ export function sanitizeReport(raw) {
   // again on the way out of storage would just move the fabrication later.
   if (raw?.incomplete || unsupportedContract) {
     return {
+      ...sourceField,
       ...contractField,
       mode,
       interviewLoop: recordedLoop,
@@ -1442,6 +1447,7 @@ export function sanitizeReport(raw) {
   }
   return {
     ...contractField,
+    ...sourceField,
     mode,
     interviewLoop: recordedLoop,
     interviewMode: recordedMode,

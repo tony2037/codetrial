@@ -269,6 +269,7 @@ function pageHarness(phase = "live") {
   nodes.leaveRoom.textContent = "Taking too long? Leave the room";
   const scope = {
     strict: false,
+    localInterview: null,
     state: { phase, room, connected: true },
     nodes,
     topics,

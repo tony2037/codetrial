@@ -77,6 +77,7 @@ export function interviewSource() {
 /// included, resolves to a stub that takes any call, property or spread, so a
 /// test names only the bindings whose effect it asserts.
 export function loadInterview(names, scope, { stubMissing = false } = {}) {
+  if (!Object.hasOwn(scope, "localInterview")) scope.localInterview = null;
   const source = read("web/interview.js");
   const bodies = names.map((name) => `${functionBody(source, name)}\n}`);
   const exports = `{ ${names.join(", ")} }`;

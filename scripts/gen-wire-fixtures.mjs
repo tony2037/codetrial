@@ -16,18 +16,13 @@
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { reportRecoveryLimits } from "../web/report-recovery.js";
+import * as lib from "../web/lib.js";
+import { switchDetail } from "../web/mic-switch.js";
+import { ALL_LANGUAGES } from "../web/compiler-explorer.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const FIXTURES = join(ROOT, "tests", "fixtures");
-
-const { reportRecoveryLimits } = await import(
-  join(ROOT, "web", "report-recovery.js")
-);
-const lib = await import(join(ROOT, "web", "lib.js"));
-const { switchDetail } = await import(join(ROOT, "web", "mic-switch.js"));
-const { ALL_LANGUAGES } = await import(
-  join(ROOT, "web", "compiler-explorer.js")
-);
 
 const CODE = "def match_pair(amounts, total):\n    return []\n";
 const EDITED =

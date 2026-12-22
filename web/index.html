@@ -1912,6 +1912,15 @@
               <p>Add optional context, then join the interview.</p>
             </div>
           </div>
+          <label for="interviewer-backend">Interviewer</label>
+          <select id="interviewer-backend">
+            <option value="cloud">Gemini cloud</option>
+            <option value="local">Browser local AI (no Google API key)</option>
+          </select>
+          <p class="muted small">
+            Browser local AI supports Practice with Editor. Local model and
+            speech availability are checked before starting.
+          </p>
           <details class="interview-context">
             <summary>Optional interview context</summary>
             <fieldset>

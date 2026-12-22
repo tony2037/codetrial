@@ -241,13 +241,17 @@ function renamedEntries(entries, pages, markUnmapped) {
 
 export async function saveReportHistory(
   entry,
-  { fetcher = fetch, storage, persistAccount = true } = {},
+  {
+    fetcher = fetch,
+    storage,
+    persistAccount = true,
+    persistLocal = persistAccount,
+  } = {},
 ) {
+  const local = persistLocal ? saveLocalReport(entry, storage) : "skipped";
   if (!persistAccount) {
-    return { local: "skipped", account: "guest" };
+    return { local, account: persistLocal ? "skipped" : "guest" };
   }
-
-  const local = saveLocalReport(entry, storage);
   const account = await inOrder(entry?.id, () =>
     saveAccountReport(entry, fetcher),
   );

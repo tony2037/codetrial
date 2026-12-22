@@ -20,6 +20,7 @@ import {
 } from "./selection.js";
 import { createEditorHistory, editorSnapshot } from "./editor-history.js";
 import { createReportRecovery } from "./report-recovery.js";
+import { mountLocalInterview } from "./local-interview-ui.js";
 import { createAudioPlayback } from "./audio-playback.js";
 import {
   createDrawingTurn,
@@ -833,6 +834,7 @@ initIntegrity({
   endInterview,
 });
 
+let localInterview = null;
 init();
 
 /// The setup check, the wait for the report and the report itself are
@@ -883,6 +885,42 @@ function holdWorkspaceBehindDialogs() {
 
 async function init() {
   state.transcript = createTranscriptView(document, nodes.transcriptPanel);
+  localInterview = mountLocalInterview({
+    state,
+    nodes,
+    params,
+    strict,
+    whiteboard,
+    recordingEnabled,
+    interviewLoop,
+    label: setAgentStateLabel,
+    transcript: (speaker, text) => {
+      addTranscript(speaker, text, true);
+      updateCaptions(speaker, text, randomId(), { final: true });
+    },
+    control: (message) =>
+      receiveControl(new TextEncoder().encode(JSON.stringify(message))),
+    report: (report) =>
+      receiveReport(
+        state.room,
+        new TextEncoder().encode(JSON.stringify(report)),
+      ),
+    snapshot: () => ({
+      problem: problem && {
+        title: problem.title,
+        brief: problem.brief,
+        examples: problem.examples,
+      },
+      code: currentCode(),
+      language: state.language,
+      tests: state.latestSummary,
+      interviewLoop,
+      remainingSeconds: Math.max(
+        0,
+        Math.round((state.endsAt - Date.now()) / 1000),
+      ),
+    }),
+  });
   renderRuntimeConfig();
   document.querySelector("#strict-note").hidden = !strict;
   nodes.hideExamples.checked = readStored(HIDE_EXAMPLES_KEY) === "1";
@@ -1726,6 +1764,16 @@ function runAudioCheck() {
       if (finished || joining || !sampleReadiness().ready) return;
       joining = true;
       refresh();
+      if (localInterview) {
+        try {
+          await localInterview.prepare();
+        } catch (error) {
+          joining = false;
+          showHint(error.message);
+          return;
+        }
+      }
+      if (finished) return;
       if (recordLocally) {
         state.localUserStream = pool.stream;
         const started = await localRecording.start();
@@ -2066,6 +2114,7 @@ async function connect(preflight, presenting = false) {
     // leave paths own the room and the tracks, so the start only stops here.
     if (joined === "reporting" || state.phase !== "live") return false;
     state.connected = true;
+    if (localInterview) void localInterview.start();
     if (strict) updateRunAvailability();
     if (strict && !whiteboard) nodes.editor.disabled = false;
     // After the room, not before it. The server refuses to record an interview
@@ -2574,6 +2623,7 @@ function setLocalAudioEnabled(enabled) {
 }
 
 function stopLocalMedia() {
+  localInterview?.dispose();
   localRecording.finish(nodes.ending);
   stopIntegrityWorker();
   stopPreflight({ userStream: state.localUserStream });
@@ -2682,6 +2732,7 @@ function restoreEndingOverlay() {
 }
 
 function finalizeRecoveryOnPageHide(event) {
+  localInterview?.dispose();
   localRecording.dispose();
   if (state.localUserStream)
     stopPreflight({ userStream: state.localUserStream });
@@ -2976,6 +3027,7 @@ async function toggleMicrophone() {
     // The room can stay connected while ending, so a late success must still
     // be reflected by the mute indicator.
     state.micEnabled = enabled;
+    localInterview?.micChanged();
     paintMicrophoneState();
     if (!enabled && state.localUserStream) {
       void publishIntegrityEvent({
@@ -4459,7 +4511,8 @@ function endInterview(reason) {
   } else {
     endSent = Promise.resolve(publishEnd());
   }
-  if (!reportComing) setTimeout(showReport, 300);
+  if (localInterview) void localInterview.finish(reason);
+  else if (!reportComing) setTimeout(showReport, 300);
 }
 
 /// How long the candidate has been waiting, counted up rather than promised.
@@ -4865,7 +4918,8 @@ async function saveHistory(report = state.report) {
   state.reportPersisted = false;
   updateBeforeUnloadGuard();
   const result = await saveReportHistory(entry, {
-    persistAccount: !state.isGuest,
+    persistAccount: !state.isGuest && !localInterview,
+    persistLocal: Boolean(localInterview) || !state.isGuest,
   });
   if (generation === saveGeneration && reportIsPersisted(result)) {
     state.reportPersisted = true;
@@ -4937,6 +4991,8 @@ const PUBLISH_QUEUE_MAX = 64;
 const pendingPublishes = [];
 
 function publish(topic, payload) {
+  if (localInterview)
+    return Promise.resolve(localInterview.publish(topic, payload));
   if (!state.room) return;
   if (!state.connected) {
     if (pendingPublishes.length < PUBLISH_QUEUE_MAX) {
@@ -4999,6 +5055,11 @@ function roomParticipants() {
 }
 
 function updateAgentState() {
+  if (localInterview) {
+    state.interviewerPresent = true;
+    setAgentStateLabel("Local AI");
+    return;
+  }
   const participants = roomParticipants();
   const agent = roomInterviewer(participants, state.agentIdentity);
   state.interviewerPresent = Boolean(agent);

@@ -78,7 +78,7 @@ test("interview history routes through the shared persistence helper", () => {
   );
   assert.match(
     saveHistory,
-    /await saveReportHistory\(entry,\s*\{\s*persistAccount:\s*!state\.isGuest,\s*\}\)/,
+    /await saveReportHistory\(entry,\s*\{\s*persistAccount:\s*!state\.isGuest && !localInterview,\s*persistLocal:\s*Boolean\(localInterview\) \|\| !state\.isGuest,\s*\}\)/,
   );
   assert.match(saveHistory, /reportIsPersisted\(result\)/);
   assert.match(saveHistory, /state\.reportPersisted = true/);

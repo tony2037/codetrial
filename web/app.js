@@ -73,6 +73,14 @@ import {
   pickPracticeProblem,
 } from "./practice-list.js";
 
+const backendSelect = document.querySelector("#interviewer-backend");
+if (backendSelect)
+  backendSelect.value =
+    new URLSearchParams(location.search).get("interviewer") === "local" ||
+    readStored("codetrial.interviewer") === "local"
+      ? "local"
+      : "cloud";
+
 // Only a launch that may rewrite its own config offers Change keys.
 document.querySelector("#change-keys").hidden =
   globalThis.CODETRIAL_SETUP_ENABLED !== true;
@@ -775,6 +783,9 @@ start.addEventListener("click", async () => {
   // button was pressed and 60 by the time it was answered, and the same for
   // the round plan and the profile beside them. One read, then go.
   const destination = new URL("/interview", window.location.origin);
+  const backend = document.querySelector("#interviewer-backend")?.value;
+  if (backend === "local") destination.searchParams.set("interviewer", "local");
+  writeStored("codetrial.interviewer", backend || "cloud");
   // The scenario's page name, not the id: the address bar is on screen for the
   // whole interview, and the id is the published problem's slug.
   const strict = selectionMode === "strict";

@@ -101,6 +101,12 @@ deploy for other people. See [docs/install.md](docs/install.md).
 
 ## Run
 
+For practice with a browser's on-device model instead of a Google API key,
+see [Browser local AI interviews](docs/browser-local-ai.md). On Windows, run
+`.\scripts\start-local.ps1 -OpenBrowser` from the checkout. This backend uses
+the existing editor, test runners and report UI; browser model and local speech
+availability are checked separately.
+
 Prebuilt binaries for Linux, macOS, and Windows are published for every build of
 `main`. What they carry, the config file each needs beside it, and the platform
 notes are in [docs/install.md](docs/install.md). A desktop app that starts the

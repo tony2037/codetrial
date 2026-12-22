@@ -151,9 +151,12 @@ fetch_manifest()
 }
 
 status=0
-for manifest in "$VENDOR"/FETCH "$VENDOR"/*/FETCH; do
+manifests=$(find "$VENDOR" -name FETCH) || exit 1
+while read -r manifest; do
     [ -f "$manifest" ] || continue
     fetch_manifest "$manifest" || status=1
-done
+done << EOF
+$manifests
+EOF
 
 exit "$status"
