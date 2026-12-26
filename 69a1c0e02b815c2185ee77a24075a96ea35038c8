@@ -1,0 +1,18 @@
+{
+  "base": "87c75ff48491c6227b3524a5cf702dd2a93691bb",
+  "head": "69a1c0e02b815c2185ee77a24075a96ea35038c8",
+  "pr_text_lines": 1397,
+  "large_commits": [
+    {
+      "sha": "69a1c0e02b815c2185ee77a24075a96ea35038c8",
+      "text_lines": 1397
+    }
+  ],
+  "coverage_complete": true,
+  "unmeasured_commits": [],
+  "required": true,
+  "status": "pending",
+  "schema_version": 1,
+  "change_id": "Icd284045b77918975d79a5f99411964daf970ec4",
+  "workbench_started": false
+}
